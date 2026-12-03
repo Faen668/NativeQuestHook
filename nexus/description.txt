@@ -1,0 +1,182 @@
+[center][size=6][b]Native Quest Hook[/b][/size]
+[size=4]Quest block events for The Witcher 3 Remastered, in WitcherScript[/size]
+
+[i]Find out when a quest block starts, finishes and moves on, without changing a single quest file.[/i][/center]
+
+[line]
+
+[size=5][b]What is it?[/b][/size]
+
+Native Quest Hook is a [b]utility mod for modders[/b]. On its own it does nothing you can see: other mods use it to follow quest progress.
+
+Mods that follow quest progress have always had to edit [b].w2phase[/b] files to add script or fact blocks. Those edits are what makes quest mods conflict with each other. Native Quest Hook does away with that. Your mod names the blocks it cares about by their GUID, and it hears about them as the game runs them.
+
+[code]public function OnBlockFinished(guid : string, output : name)
+{
+// "Interaction dialog" in At the Mercy of Strangers finished, and the player chose Help
+}[/code]
+[b]If you're a player:[/b] you only need this if a mod you use lists it as a requirement, such as [b][url=https://www.nexusmods.com/witcher3/mods/6568]Progress on the Path NG[/url][/b]. Install it and forget about it.
+
+[line]
+
+[size=5][b]Features[/b][/size]
+
+[list]
+[*][b]No quest files changed.[/b] It ships no phases, quests or scenes, so it can't conflict with quest mods.[/*]
+[*][b]It listens, it doesn't patch.[/b] The engine still has the quest listener REDkit's quest debugger uses. Every quest thread calls it whenever a block activates or deactivates, but nothing listens in a normal game. Native Quest Hook attaches a listener of its own. There's no detour on quest code: it runs off the quest system's own tick.[/*]
+[*][b]Cheap in the engine.[/b] The engine's callbacks only copy what happened. Everything else waits until the quest tick has finished.[/*]
+[*][b]Filtered.[/b] Only the blocks mods have asked for are passed on to script, through a plain typed call. About 10,000 block events can fire around a single load, so that matters.[/*]
+[*][b]The output, too.[/b] When a block finishes, it tells you which output it fired (Help, Nope, Out...), which is what moves a quest on.[/*]
+[*][b]Knows a load from real progress.[/b] It tells real progress apart from blocks the game is only restoring after a load, a fast travel or a world change.[/*]
+[*][b]Safe on other game versions.[/b] It checks the code at every address it uses. On a build it doesn't know, it searches the exe for what it needs. If any of it can't be found exactly, it switches itself off and logs why. It never guesses.[/*]
+[*][b]Fails quietly.[/b] If the .asi is missing or has switched itself off, mods using it still load and run. Their listeners simply hear nothing.[/*]
+[/list]
+[line]
+
+[size=5][b]Requirements[/b][/size]
+
+[list]
+[*][b]The Witcher 3: Wild Hunt, Remastered[/b] (5.x), running in DirectX 12.[/*]
+[*][url=https://www.nexusmods.com/witcher3/mods/13671]Ultimate ASI Loader[/url] by [url=https://github.com/ThirteenAG/Ultimate-ASI-Loader]ThirteenAG[/url]/ [url=https://www.nexusmods.com/witcher3/users/23214369]voidom1[/url]: its [b]winmm.dll [/b]goes in [b]bin\x64_dx12[/b]. [/*]
+[/list]
+[line]
+
+[size=5][b]Installation[/b][/size]
+
+[list=1]
+[*]Install [url=https://www.nexusmods.com/witcher3/mods/13671]Ultimate ASI Loader[/url] if you don't have it yet.[/*]
+[*][b]Updating from 1.1.0 or older?[/b] Delete [b]mods\modNativeQuestHook[/b] first. The folder has a new name, and the game can't load both.[/*]
+[*]Unzip the download into your Witcher 3 folder (the one that contains [b]bin[/b], [b]content[/b] and [b]mods[/b]).[/*]
+[/list]
+That puts:
+[list]
+[*][b]NativeQuestHook.asi[/b] in [b]bin\x64_dx12[/b][/*]
+[*][b]modzzz_NativeQuestHook[/b] in [b]mods[/b][/*]
+[/list]
+Keep the folder's name as it is. It sorts last on purpose, so that the game loads it after the mods that use it.
+
+It needs no settings and no Script Merger. Its log is [b]bin\x64_dx12\NativeQuestHook.log[/b], and the previous session's is kept as [b]NativeQuestHook.prev.log[/b], so a crash's log survives the next launch.
+
+[b]Uninstalling:[/b] first remove any mods that need it, as they won't load without [b]modzzz_NativeQuestHook[/b]. Then delete those two.
+
+[b]"Some mods failed to load"?[/b]
+[list]
+[*]Check that you have [b]mods\modzzz_NativeQuestHook[/b], and that the old [b]mods\modNativeQuestHook[/b] is gone.[/*]
+[*]The game turns off mods that fail to load, and they stay off after the problem is fixed. Close the game, open [b]Documents\The Witcher 3\mods.settings[/b] in Notepad, and delete the entries of any that are turned off ([b]Enabled=0[/b] or [b]Enabled=false[/b]).[/*]
+[*]If you set priorities there or in a mod manager, the mods that use Native Quest Hook need a lower number than it has.[/*]
+[/list]
+
+[line]
+
+[size=5][b]For modders: using it in your mod[/b][/size]
+
+Your mod needs no .asi or C++ of its own: only [b]modzzz_NativeQuestHook[/b] installed beside it. Your mod won't load without it, so list Native Quest Hook as a requirement.
+
+[b]Load order:[/b] your mod has to come before [b]modzzz_NativeQuestHook[/b] in the load order, or it fails with "Unknown base class 'CNQH_Listener'". With a normal folder name that happens by itself. If a player sets priorities, your mod needs the lower number.
+
+[b]1. Find the GUIDs.[/b] Every quest block has a GUID that stays the same across patches and mods. Brothers In Arms keeps 130,541 of the vanilla game's 130,545.
+
+Decode the phase with [url=https://github.com/Faen668/W3ModWorkbench]W3 Mod Workbench[/url] ([b]--to-json[/b]) and look for the block's [b]guid[/b]. Or turn on [b]LogEveryBlock[/b] (see Debugging below) and play the quest.
+
+[b]2. Write a listener.[/b]
+
+[code]class CMyMod_Listener extends CNQH_Listener
+{
+public function Init() : CMyMod_Listener
+{
+watched.PushBack("4b435b43-30c2-40d8-9eae-08df8d1b7df9");  // Interaction dialog: Help or Nope
+watched.PushBack("4f6a4f44-3e1a-40f4-bd24-ebb2b16f1232");  // Pause: the player left the area
+return this;
+}
+
+public function OnBlockFinished(guid : string, output : name)
+{
+if (guid == "4b435b43-30c2-40d8-9eae-08df8d1b7df9" && output == 'Help')
+{
+// the player helped him
+}
+}
+}[/code]
+[b]3. Register it.[/b]
+
+[code]@wrapMethod
+function NQH_RegisterListeners()
+{
+wrappedMethod();
+NQH_Register('MyMod', (new CMyMod_Listener in theGame).Init());
+}[/code]
+[b]NQH_RegisterListeners[/b] is called once a session. You can also call [b]NQH_Register[/b] yourself at any time; registering again under the same id replaces your listener.
+
+A complete example mod is in the source: [url=https://github.com/Faen668/NativeQuestHook/tree/main/examples/modNQHExample]examples/modNQHExample[/url].
+
+[size=4][b]Events[/b][/size]
+
+[list]
+[*][b]OnBlockActivated(guid)[/b]: a watched block started.[/*]
+[*][b]OnBlockFinished(guid, output)[/b]: it finished and fired [b]output[/b], which is what moves a quest on. [b]None[/b] for blocks whose output has no name, such as pause blocks.[/*]
+[*][b]OnBlockActive(guid)[/b]: it was already running when you registered, or the game restored it after a load or a world change.[/*]
+[*][b]OnBlockStopped(guid)[/b]: it stopped without finishing: a load, leaving its world, or the quest moving past it.[/*]
+[/list]
+[size=4][b]Functions[/b][/size]
+
+[list]
+[*][b]NQH_Register(id, listener)[/b]: registers a listener, or replaces the one with that id.[/*]
+[*][b]NQH_Changed()[/b]: call after changing a registered listener's [b]watched[/b] list.[/*]
+[*][b]NQH_IsBlockActive(guid)[/b]: whether a watched block is running now.[/*]
+[*][b]NQH_IsNativeActive()[/b]: whether NativeQuestHook.asi is installed and working.[/*]
+[*][b]NQH_ApiVersion()[/b]: the script API's version, 1 for now.[/*]
+[/list]
+[size=4][b]Good to know[/b][/size]
+
+[list]
+[*][b]OnBlockFinished comes one tick before the next blocks run.[/b] That makes it early enough to stand in for a script block you'd otherwise add to a quest.[/*]
+[*][b]One output can lead to several blocks, and blocks can join and loop.[/b] Watch the block whose finishing you care about, not the one after it.[/*]
+[*][b]A GUID is unique across the game and its DLC.[/b] One shared external phase can still run in several places at once, though, and mods can copy blocks and create duplicates.[/*]
+[/list]
+[size=4][b]Debugging[/b][/size]
+
+To log every quest block the game runs, not only watched ones, create [b]bin\x64_dx12\NativeQuestHook.ini[/b] with:
+
+[code][Debug]
+LogEveryBlock=1[/code]
+Each line shows the block's class, name and GUID, the phase it's in, the output it fired, and the GUIDs of the blocks that output leads to. The log can be read while the game is running.
+
+[line]
+
+[size=5][b]Compatibility[/b][/size]
+
+[list]
+[*][b]Brothers In Arms and other quest mods:[/b] compatible. Native Quest Hook changes no quest files.[/*]
+[*][b]Script Merger:[/b] not needed. It replaces no vanilla scripts.[/*]
+[*][b]Other .asi mods:[/b] fine. It shares Ultimate ASI Loader with them.[/*]
+[*][b]Load order:[/b] nothing to set. If you do give your mods priorities, the mods that use Native Quest Hook need a lower number than it has.[/*]
+[*][b]Game versions:[/b] tested on the 27 November 2026 patch (exe timestamp 0x6B070671) and the one before it (0x6ADFBD7A). On other builds it searches for what it needs, and switches itself off safely if it can't find it.[/*]
+[/list]
+[line]
+
+[size=5][b]Source code[/b][/size]
+
+Native Quest Hook is open source: [url=https://github.com/Faen668/NativeQuestHook]GitHub[/url]
+
+The .asi is built with CMake and Visual Studio 2022 (x64), and the scripts are compiled with REDkit's wcc_lite. The research behind it, from which functions to call to the layouts of quest blocks and threads, is summed up in the source's comments. Bug reports and pull requests are welcome there.
+
+[line]
+
+[size=5][b]Credits[/b][/size]
+
+[list]
+[*][url=https://www.nexusmods.com/profile/MerseyRockoff?gameId=952]Mersey[/url], for giving me the idea.[/*]
+[*][url=https://github.com/ThirteenAG/Ultimate-ASI-Loader]ThirteenAG[/url]/ [url=https://www.nexusmods.com/witcher3/users/23214369]voidom1[/url], for [url=https://www.nexusmods.com/witcher3/mods/13671]Ultimate ASI Loader[/url], which loads the .asi.[/*]
+[*]CD PROJEKT RED, for The Witcher 3 and REDkit.[/*]
+[/list]
+[line]
+
+[size=5][b]Licence[/b][/size]
+
+The code is released under the [url=https://github.com/Faen668/NativeQuestHook/blob/main/LICENSE]MIT licence[/url], © 2026 Faen90. It's free to use, change, include in your own mods and build on, as long as the copyright and licence notice stay with it.
+
+You're welcome to list it as a requirement for your mod, or to ship it inside your mod's download. If you ship it, please keep it up to date, keep the folder's name, and keep the LICENSE file with it.
+
+[size=2]Made with the Witcher III Modding Tool, developed and released by CD PROJEKT RED for use with The Witcher III: Wild Hunt. © 2014 and © CD PROJEKT RED. All rights reserved. Check out the Witcher III Modding Tool here: [url=http://redkit.cdprojektred.com/]http://redkit.cdprojektred.com/[/url]
+
+The Witcher 3 and REDkit are CD PROJEKT RED's. This is an unofficial mod, and isn't endorsed by them.[/size]
