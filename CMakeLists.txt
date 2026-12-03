@@ -10,7 +10,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_library(NativeQuestHook SHARED src/main.cpp src/engine.cpp src/listener.cpp src/log.cpp)
 set_target_properties(NativeQuestHook PROPERTIES SUFFIX ".asi")
 target_compile_options(NativeQuestHook PRIVATE /W4 /utf-8 /permissive-)
-target_compile_definitions(NativeQuestHook PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+# The version the log starts with: tools/create-release.sh gives the release's
+set(NQH_VERSION "dev build" CACHE STRING "The version shown in the log")
+target_compile_definitions(NativeQuestHook PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN NQH_VERSION="${NQH_VERSION}")
 
 # Each build installs the .asi and the script mod into the game. The script mod's name sorts last because the game has to
 # load it after the mods that extend its classes. It was modNativeQuestHook up to 1.1.0: the game can't load both.

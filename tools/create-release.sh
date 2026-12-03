@@ -33,7 +33,7 @@ git archive HEAD | tar -x -C "$WORK/src"
 
 echo "Building NativeQuestHook.asi..."
 # The build's own install step is pointed at a folder in the work area, so the game is left alone
-cmake -S "$WORK/src" -B "$WORK/cmake" -G "Visual Studio 17 2022" -A x64 -DW3_GAME_DIR="$WORK/nogame" > "$WORK/configure.log" 2>&1 \
+cmake -S "$WORK/src" -B "$WORK/cmake" -G "Visual Studio 17 2022" -A x64 -DW3_GAME_DIR="$WORK/nogame" -DNQH_VERSION="${VERSION#v}" > "$WORK/configure.log" 2>&1 \
 	|| { echo "CMake failed to configure: see $WORK/configure.log"; exit 1; }
 cmake --build "$WORK/cmake" --config Release > "$WORK/build.log" 2>&1 \
 	|| { echo "The build failed: see $WORK/build.log"; exit 1; }

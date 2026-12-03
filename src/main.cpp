@@ -61,7 +61,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
 		return TRUE;
 	DisableThreadLibraryCalls(module);
 	LogInit(module);
-	Log("Native Quest Hook 1.0.0");
+	Log("Native Quest Hook " NQH_VERSION);
 	if (HANDLE thread = CreateThread(nullptr, 0, Start, nullptr, 0, nullptr))
 		CloseHandle(thread);
 	return TRUE;
