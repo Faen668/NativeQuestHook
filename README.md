@@ -29,13 +29,17 @@ Download Native Quest Hook from its Nexus page: https://www.nexusmods.com/witche
 
 1. Install [Ultimate ASI Loader](https://www.nexusmods.com/witcher3/mods/13671) (ThirteenAG's [loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader), packaged for the game by voidom1): it adds `winmm.dll` to `bin\x64_dx12`. Install only one ASI loader.
 2. Copy `NativeQuestHook.asi` into `bin\x64_dx12`.
-3. Copy `modNativeQuestHook` into `mods`.
+3. Copy `modzzz_NativeQuestHook` into `mods`.
+
+**Updating from 1.1.0 or older:** delete `mods\modNativeQuestHook` first. The folder has a new name, and the game can't load both.
 
 It needs no settings. Its log is `bin\x64_dx12\NativeQuestHook.log`.
 
 ## Using it in your mod
 
-Your mod needs no .asi or C++ of its own: only `modNativeQuestHook` installed beside it. If a player doesn't have `NativeQuestHook.asi`, your mod still compiles and runs, and its listener simply hears nothing.
+Your mod needs no .asi or C++ of its own: only `modzzz_NativeQuestHook` installed beside it. If a player doesn't have `NativeQuestHook.asi`, your mod still compiles and runs, and its listener simply hears nothing.
+
+**Load order:** the game has to load `modzzz_NativeQuestHook` after your mod in its load order, or your mod fails to load with "Unknown base class 'CNQH_Listener'". Its name sorts last, so that happens by itself. If a player sets priorities in `mods.settings`, your mod needs the lower number of the two.
 
 **1. Find the GUIDs.** Every quest block has a GUID that stays the same across patches and mods:
 

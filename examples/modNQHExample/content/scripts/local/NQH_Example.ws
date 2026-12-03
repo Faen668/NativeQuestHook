@@ -3,7 +3,7 @@
 //---------------------------------------------------
 // Listens to the random event "At the Mercy of Strangers" in Velen (mq1036_at_the_mercy_of_strangers.w2phase),
 // and writes what happens to the script log under the channel NQHExample.
-// Needs modNativeQuestHook installed. Without NativeQuestHook.asi it compiles and runs, and simply hears nothing.
+// Needs modzzz_NativeQuestHook installed. Without NativeQuestHook.asi it compiles and runs, and simply hears nothing.
 
 class CNQHExample_Mercy extends CNQH_Listener
 {

@@ -12,11 +12,13 @@ set_target_properties(NativeQuestHook PROPERTIES SUFFIX ".asi")
 target_compile_options(NativeQuestHook PRIVATE /W4 /utf-8 /permissive-)
 target_compile_definitions(NativeQuestHook PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 
-# Each build installs the .asi and the script mod into the game
+# Each build installs the .asi and the script mod into the game. The script mod's name sorts last because the game has to
+# load it after the mods that extend its classes. It was modNativeQuestHook up to 1.1.0: the game can't load both.
 set(W3_GAME_DIR "F:/Steam/steamapps/common/The Witcher 3" CACHE PATH "The game's folder")
-set(NQH_MOD "${CMAKE_CURRENT_SOURCE_DIR}/mod/modNativeQuestHook")
+set(NQH_MOD "${CMAKE_CURRENT_SOURCE_DIR}/mod/modzzz_NativeQuestHook")
 add_custom_command(TARGET NativeQuestHook POST_BUILD
-	COMMAND ${CMAKE_COMMAND} -E rm -rf "${W3_GAME_DIR}/mods/modNativeQuestHook/content/scripts"
-	COMMAND ${CMAKE_COMMAND} -E copy_directory "${NQH_MOD}" "${W3_GAME_DIR}/mods/modNativeQuestHook"
+	COMMAND ${CMAKE_COMMAND} -E rm -rf "${W3_GAME_DIR}/mods/modNativeQuestHook"
+	COMMAND ${CMAKE_COMMAND} -E rm -rf "${W3_GAME_DIR}/mods/modzzz_NativeQuestHook/content/scripts"
+	COMMAND ${CMAKE_COMMAND} -E copy_directory "${NQH_MOD}" "${W3_GAME_DIR}/mods/modzzz_NativeQuestHook"
 	COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:NativeQuestHook>" "${W3_GAME_DIR}/bin/x64_dx12/NativeQuestHook.asi"
-	COMMENT "Installing NativeQuestHook.asi and modNativeQuestHook")
+	COMMENT "Installing NativeQuestHook.asi and modzzz_NativeQuestHook")

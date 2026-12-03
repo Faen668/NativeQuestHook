@@ -1,7 +1,7 @@
 #!/bin/sh
 # Makes the installable zip: unzipped into the game folder, it puts
 #   bin/x64_dx12/NativeQuestHook.asi
-#   mods/modNativeQuestHook/    (with its README.txt and the LICENSE)
+#   mods/modzzz_NativeQuestHook/    (with its README.txt and the LICENSE)
 #
 #   sh tools/create-release.sh [version]
 #
@@ -40,7 +40,7 @@ cmake --build "$WORK/cmake" --config Release > "$WORK/build.log" 2>&1 \
 
 echo "Compiling the scripts with wcc_lite..."
 COMMITTED="$WORK/committed.rsblob"
-cp "$WORK/src/mod/modNativeQuestHook/content/precompiled.rsblob" "$COMMITTED"
+cp "$WORK/src/mod/modzzz_NativeQuestHook/content/precompiled.rsblob" "$COMMITTED"
 # The archive's own compile.sh writes into the archive's copy of the mod
 sh "$WORK/src/tools/compile.sh" "$WORK/scripts"
 if grep -q "\[Script\]: Error" "$WORK/scripts/out.txt" || [ ! -f "$WORK/scripts/blob.rsblob" ]; then
@@ -48,13 +48,13 @@ if grep -q "\[Script\]: Error" "$WORK/scripts/out.txt" || [ ! -f "$WORK/scripts/
 	exit 1
 fi
 # The blob's first 24 bytes hold a build timestamp, so only what follows is compared
-if ! cmp -s -i 24 "$COMMITTED" "$WORK/src/mod/modNativeQuestHook/content/precompiled.rsblob"; then
+if ! cmp -s -i 24 "$COMMITTED" "$WORK/src/mod/modzzz_NativeQuestHook/content/precompiled.rsblob"; then
 	echo "Note: the committed precompiled.rsblob was out of date. The release has a fresh one; run sh tools/compile.sh and commit it."
 fi
 
 cp "$WORK/cmake/Release/NativeQuestHook.asi" "$WORK/stage/bin/x64_dx12/"
-cp -r "$WORK/src/mod/modNativeQuestHook" "$WORK/stage/mods/"
-cp "$WORK/src/LICENSE" "$WORK/stage/mods/modNativeQuestHook/"
+cp -r "$WORK/src/mod/modzzz_NativeQuestHook" "$WORK/stage/mods/"
+cp "$WORK/src/LICENSE" "$WORK/stage/mods/modzzz_NativeQuestHook/"
 
 # Windows' own tar writes a standard zip, with forward slashes that every mod manager reads
 ZIP="$HERE/build/release/NativeQuestHook-$VERSION.zip"
