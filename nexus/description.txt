@@ -36,7 +36,7 @@ Mods that follow quest progress have always had to edit [b].w2phase[/b] files to
 [size=5][b]Requirements[/b][/size]
 
 [list]
-[*][b]The Witcher 3: Wild Hunt, Remastered[/b] (5.x), running in DirectX 12.[/*]
+[*][b]The Witcher 3: Wild Hunt, Remastered[/b] (5.x).[/*]
 [*][url=https://www.nexusmods.com/witcher3/mods/13671]Ultimate ASI Loader[/url] by [url=https://github.com/ThirteenAG/Ultimate-ASI-Loader]ThirteenAG[/url]/ [url=https://www.nexusmods.com/witcher3/users/23214369]voidom1[/url]: its [b]winmm.dll [/b]goes in [b]bin\x64_dx12[/b]. [/*]
 [/list]
 [line]
